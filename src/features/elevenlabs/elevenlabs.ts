@@ -21,7 +21,9 @@ export async function elevenlabs(
     }
   };
 
-  const elevenlabsRes = await fetch(`https://elevenlabs.io{voiceId}`, {
+  const endpoint = "https://elevenlabs.io" + voiceId;
+
+  const elevenlabsRes = await fetch(endpoint, {
     method: "POST",
     body: JSON.stringify(body),
     headers: {
@@ -30,10 +32,12 @@ export async function elevenlabs(
       "xi-api-key": apiKey,
     },
   });
+
   if (! elevenlabsRes.ok) {
-  const errDetail = await elevenlabsRes.text();
-  throw new Error(`ElevenLabs (${elevenlabsRes.status}): ${errDetail}`);
-}
+    const errDetail = await elevenlabsRes.text();
+    throw new Error(`ElevenLabs (${elevenlabsRes.status}): ${errDetail}`);
+  }
+
   const data = (await elevenlabsRes.arrayBuffer()) as any;
 
   return { audio: data };
