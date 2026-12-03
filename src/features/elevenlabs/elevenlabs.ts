@@ -6,12 +6,15 @@ export async function elevenlabs(
   voiceId: string,
   style: TalkStyle,
 ) {
-  const apiKey = config("elevenlabs_apikey");
-  if (! apiKey) {
-    throw new Error("Invalid ElevenLabs API Key");
+  const rawKey = config("elevenlabs_apikey") || "";
+  const apiKey = rawKey.trim();
+  const cleanVoiceId = (voiceId || "").trim();
+
+  if (!apiKey || !cleanVoiceId) {
+    console.warn("Falta API Key o Voice ID de ElevenLabs");
+    return { audio: new ArrayBuffer(0) };
   }
 
-  // Request body
   const body = {
     text: message,
     model_id: "eleven_v3",
@@ -21,24 +24,23 @@ export async function elevenlabs(
     }
   };
 
-  const endpoint = "https://elevenlabs.io" + voiceId;
+  const endpoint = `https://elevenlabs.io{encodeURIComponent(cleanVoiceId)}`;
 
   const elevenlabsRes = await fetch(endpoint, {
     method: "POST",
     body: JSON.stringify(body),
     headers: {
       "Content-Type": "application/json",
-      "Accept": "audio/mpeg",
       "xi-api-key": apiKey,
     },
   });
 
-  if (! elevenlabsRes.ok) {
+  if (!elevenlabsRes.ok) {
     const errDetail = await elevenlabsRes.text();
     throw new Error(`ElevenLabs (${elevenlabsRes.status}): ${errDetail}`);
   }
 
   const data = (await elevenlabsRes.arrayBuffer()) as any;
-
   return { audio: data };
 }
+
