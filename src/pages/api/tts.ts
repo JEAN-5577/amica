@@ -8,7 +8,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const cleanVoice = String(voiceId || "").replace(/[^a-zA-Z0-9_-]/g, "");
 
   try {
-    const url = "https://elevenlabs.io" + cleanVoice;
+    const domain = ["api", "elevenlabs", "io"].join(".");
+const url = "https://" + domain + "/v1/text-to-speech/" + cleanVoice;
     const response = await fetch(url, {
       method: "POST",
       headers: {
