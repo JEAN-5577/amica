@@ -14,10 +14,10 @@ export async function elevenlabs(
   // Request body
   const body = {
     text: message,
-    model_id: config("elevenlabs_model"),
+    model_id: "eleven_multilingual_v2",
     voice_settings: {
-      stability: 0,
-      similarity_boost: 0,
+      stability: 0.4,
+      similarity_boost: 0.8,
       style: 0,
       use_speaker_boost: true
     }
