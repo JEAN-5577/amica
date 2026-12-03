@@ -22,8 +22,8 @@ const url = "https://" + domain + "/v1/text-to-speech/" + cleanVoice;
         text: String(message || ""),
         model_id: "eleven_v3",
         voice_settings: {
-          stability: 0.5,
-          similarity_boost: 0.8,
+          stability: 1.0,
+          similarity_boost: 0.85,
         },
       }),
     });
