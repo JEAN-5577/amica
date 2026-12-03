@@ -4,17 +4,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (req.method !== "POST") return res.status(405).end();
 
   const { message, voiceId, apiKey } = req.body;
+  const cleanKey = String(apiKey || "").replace(/[^\x21-\x7E]/g, "");
+  const cleanVoice = String(voiceId || "").replace(/[^a-zA-Z0-9_-]/g, "");
 
   try {
-    const response = await fetch(`https://elevenlabs.io{encodeURIComponent(voiceId)}`, {
+    const url = "https://elevenlabs.io" + cleanVoice;
+    const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Accept": "audio/mpeg",
-        "xi-api-key": apiKey,
+        "User-Agent": "Mozilla/5.0",
+        "xi-api-key": cleanKey,
       },
       body: JSON.stringify({
-        text: message,
+        text: String(message || ""),
         model_id: "eleven_v3",
         voice_settings: {
           stability: 0.5,
@@ -32,6 +36,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader("Content-Type", "audio/mpeg");
     return res.status(200).send(buffer);
   } catch (e: any) {
-    return res.status(500).send(e.message || "Error interno");
+    const detail = e?.cause ? JSON.stringify(e.cause) : (e?.message || "Error interno");
+    return res.status(500).send("Fetch error: " + detail);
   }
 }
