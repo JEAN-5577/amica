@@ -21,7 +21,7 @@ export async function elevenlabs(
     }
   };
 
-  const elevenlabsRes = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?optimize_streaming_latency=0&output_format=mp3_44100_128`, {
+  const elevenlabsRes = await fetch(`https://elevenlabs.io{voiceId}`, {
     method: "POST",
     body: JSON.stringify(body),
     headers: {
