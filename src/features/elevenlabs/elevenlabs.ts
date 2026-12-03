@@ -31,8 +31,9 @@ export async function elevenlabs(
     },
   });
   if (! elevenlabsRes.ok) {
-    throw new Error(`ElevenLabs API Error (${elevenlabsRes.status})`);
-  }
+  const errDetail = await elevenlabsRes.text();
+  throw new Error(`ElevenLabs (${elevenlabsRes.status}): ${errDetail}`);
+}
   const data = (await elevenlabsRes.arrayBuffer()) as any;
 
   return { audio: data };
